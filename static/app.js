@@ -94,11 +94,101 @@ document.addEventListener('DOMContentLoaded', () => {
             updatePredictionResults(result);
 
         } catch (error) {
-            console.error('Error executing churn prediction:', error);
-            verdictTitle.textContent = "Analysis Failed";
-            verdictDesc.textContent = "Could not communicate with the backend model server. Ensure the server is running.";
-            badgeText.textContent = "Error";
-            riskBadge.className = "risk-badge risk-high";
+            console.warn('API connection failed. Running client-side heuristic fallback:', error);
+            
+            // Heuristic client-side fallback for static environments like Netlify
+            let prob = 0.15;
+            const reasons = [];
+            
+            if (payload.Age > 45) {
+                prob += 0.25;
+                reasons.push({
+                    feature: 'Age',
+                    impact: 'high',
+                    text: `Customer is ${payload.Age} years old. Demographics show a substantial increase in churn rates for customers aged 45 and above.`
+                });
+            }
+            
+            if (payload.NumOfProducts >= 3) {
+                prob += 0.35;
+                reasons.push({
+                    feature: 'NumOfProducts',
+                    impact: 'high',
+                    text: `Customer holds ${payload.NumOfProducts} products. Customers with 3 or more products have an extremely high churn correlation.`
+                });
+            } else if (payload.NumOfProducts === 1) {
+                prob += 0.10;
+                reasons.push({
+                    feature: 'NumOfProducts',
+                    impact: 'medium',
+                    text: "Customer holds only 1 product. Holding exactly 2 products correlates with maximum loyalty."
+                });
+            }
+            
+            if (payload.IsActiveMember === 0) {
+                prob += 0.20;
+                reasons.push({
+                    feature: 'IsActiveMember',
+                    impact: 'high',
+                    text: "Account status is inactive. Low transaction activity is a strong indicator of churn risk."
+                });
+            }
+            
+            if (payload.Geography === 'Germany') {
+                prob += 0.15;
+                reasons.push({
+                    feature: 'Geography',
+                    impact: 'medium',
+                    text: "Account is registered in Germany. Historical data indicates German branch customers churn at double the rate of French and Spanish branches."
+                });
+            }
+            
+            if (payload.Balance > 100000 && payload.NumOfProducts === 1) {
+                prob += 0.10;
+                reasons.push({
+                    feature: 'Balance',
+                    impact: 'medium',
+                    text: `Customer has a high balance ($${payload.Balance.toLocaleString()}) with only 1 product, representing a valuable customer with thin service integration.`
+                });
+            }
+            
+            if (payload.CreditScore < 500) {
+                prob += 0.15;
+                reasons.push({
+                    feature: 'CreditScore',
+                    impact: 'medium',
+                    text: `Credit score is low (${payload.CreditScore}). Customers with credit scores below 500 have elevated churn risks.`
+                });
+            }
+            
+            // Normalize probability
+            prob = Math.max(0.01, Math.min(0.99, prob));
+            
+            let risk_level = 'Low';
+            if (prob >= 0.55) risk_level = 'High';
+            else if (prob >= 0.25) risk_level = 'Medium';
+            
+            if (reasons.length === 0) {
+                reasons.push({
+                    feature: 'General',
+                    impact: 'low',
+                    text: "No major high-risk indicators detected. The customer profile shows strong structural stability."
+                });
+            }
+            
+            const fallbackResult = {
+                churn_probability: prob,
+                prediction: prob >= 0.5 ? 1 : 0,
+                risk_level: risk_level,
+                reasons: reasons,
+                input_data: payload,
+                is_fallback: true
+            };
+            
+            updatePredictionResults(fallbackResult);
+            
+            // Add a visual indicator in the description that it's running client-side
+            verdictDesc.innerHTML += "<br><br><span style='display: block; font-size: 11px; opacity: 0.8; color: var(--primary); font-weight: 700; letter-spacing: 0.5px;'>⚡ Client-Side Heuristic Fallback Active</span>";
         } finally {
             // Restore button
             btnText.textContent = "Execute Churn Analysis";
@@ -110,7 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Helper: Fetch and render dashboard metrics
     async function loadDashboardMetrics() {
         try {
-            const response = await fetch('/api/metrics');
+            const response = await fetch('metrics.json');
             if (!response.ok) throw new Error('Failed to load metrics API');
 
             const metrics = await response.json();
