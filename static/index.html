@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GaneshPredict // Bank Churn Intelligence</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="theme-midnight">
+    <div class="glow-bg-indigo"></div>
+    <div class="glow-bg-rose"></div>
+    
+    <div class="dashboard-container">
+        <!-- HEADER -->
+        <header class="dashboard-header glass-card">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 17L12 22L22 17" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="logoGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#6366f1" />
+                                <stop offset="1" stop-color="#ec4899" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>GaneshPredict</h1>
+                    <span>Bank Churn Intelligence Suite</span>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="theme-selector-pill">
+                    <span class="theme-icon">🎨</span>
+                    <select id="theme-select" class="theme-select-dropdown">
+                        <option value="theme-midnight">Midnight Indigo</option>
+                        <option value="theme-cyberpunk">Cyberpunk Neon</option>
+                        <option value="theme-emerald">Emerald Luxury</option>
+                        <option value="theme-sunset">Sunset Horizon</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="header-stats">
+                <div class="stat-pill">
+                    <span class="stat-label">Production Model</span>
+                    <span class="stat-value text-gradient-indigo" id="active-model">Gradient Boosting</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">F1-Score</span>
+                    <span class="stat-value text-gradient-indigo" id="active-f1">60.5%</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">Accuracy</span>
+                    <span class="stat-value text-gradient-indigo" id="active-acc">86.9%</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="dashboard-main">
+            
+            <!-- LEFT SECTION: CUSTOMER INPUT FORM -->
+            <section class="form-section glass-card">
+                <div class="card-header">
+                    <h2>Customer Profile</h2>
+                    <p>Enter the demographic and behavioral details of the customer to analyze risk.</p>
+                </div>
+                
+                <form id="prediction-form" class="prediction-form">
+                    <div class="form-grid">
+                        
+                        <!-- Geography -->
+                        <div class="form-group">
+                            <label for="Geography">Geography</label>
+                            <div class="custom-select-wrapper">
+                                <select id="Geography" name="Geography" required>
+                                    <option value="France">France (16.2% base churn)</option>
+                                    <option value="Germany">Germany (32.4% base churn)</option>
+                                    <option value="Spain">Spain (16.7% base churn)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Gender -->
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <div class="segmented-control">
+                                <input type="radio" id="gender-male" name="Gender" value="Male" checked>
+                                <label for="gender-male">Male</label>
+                                
+                                <input type="radio" id="gender-female" name="Gender" value="Female">
+                                <label for="gender-female">Female</label>
+                            </div>
+                        </div>
+
+                        <!-- Age -->
+                        <div class="form-group span-2">
+                            <div class="slider-header">
+                                <label for="Age">Age</label>
+                                <span class="slider-val" id="Age-val">40 yrs</span>
+                            </div>
+                            <input type="range" id="Age" name="Age" min="18" max="95" value="40" class="custom-slider">
+                        </div>
+
+                        <!-- Credit Score -->
+                        <div class="form-group span-2">
+                            <div class="slider-header">
+                                <label for="CreditScore">Credit Score</label>
+                                <span class="slider-val" id="CreditScore-val">650</span>
+                            </div>
+                            <input type="range" id="CreditScore" name="CreditScore" min="350" max="850" value="650" class="custom-slider">
+                        </div>
+
+                        <!-- Balance -->
+                        <div class="form-group">
+                            <label for="Balance">Account Balance ($)</label>
+                            <div class="input-currency-wrapper">
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="Balance" name="Balance" min="0" max="500000" step="100" value="75000" required>
+                            </div>
+                        </div>
+
+                        <!-- Estimated Salary -->
+                        <div class="form-group">
+                            <label for="EstimatedSalary">Estimated Salary ($)</label>
+                            <div class="input-currency-wrapper">
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="EstimatedSalary" name="EstimatedSalary" min="0" max="500000" step="100" value="100000" required>
+                            </div>
+                        </div>
+
+                        <!-- Tenure -->
+                        <div class="form-group span-2">
+                            <div class="slider-header">
+                                <label for="Tenure">Tenure (Years at Bank)</label>
+                                <span class="slider-val" id="Tenure-val">5 years</span>
+                            </div>
+                            <input type="range" id="Tenure" name="Tenure" min="0" max="10" value="5" class="custom-slider">
+                        </div>
+
+                        <!-- Number of Products -->
+                        <div class="form-group span-2">
+                            <label>Number of Products Used</label>
+                            <div class="segmented-control-products">
+                                <input type="radio" id="prod-1" name="NumOfProducts" value="1">
+                                <label for="prod-1">1 Product</label>
+
+                                <input type="radio" id="prod-2" name="NumOfProducts" value="2" checked>
+                                <label for="prod-2">2 Products</label>
+
+                                <input type="radio" id="prod-3" name="NumOfProducts" value="3">
+                                <label for="prod-3">3 Products</label>
+
+                                <input type="radio" id="prod-4" name="NumOfProducts" value="4">
+                                <label for="prod-4">4 Products</label>
+                            </div>
+                        </div>
+
+                        <!-- Has Credit Card -->
+                        <div class="form-group toggle-group">
+                            <label for="HasCrCard">Has Credit Card</label>
+                            <label class="switch">
+                                <input type="checkbox" id="HasCrCard" name="HasCrCard" checked>
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Is Active Member -->
+                        <div class="form-group toggle-group">
+                            <label for="IsActiveMember">Active Member Status</label>
+                            <label class="switch">
+                                <input type="checkbox" id="IsActiveMember" name="IsActiveMember" checked>
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submit-btn">
+                        <span class="btn-text">Execute Churn Analysis</span>
+                        <div class="btn-glow"></div>
+                    </button>
+                </form>
+            </section>
+
+            <!-- RIGHT SECTION: DYNAMIC PREDICTION OUTCOME -->
+            <section class="prediction-outcome-section">
+                
+                <!-- GAUGE & DECISION CARD -->
+                <div class="outcome-card glass-card">
+                    <div class="card-header">
+                        <h2>Risk Assessment</h2>
+                        <span class="timestamp" id="analysis-time">Analysis Idle</span>
+                    </div>
+
+                    <div class="outcome-layout">
+                        <!-- Gauge -->
+                        <div class="gauge-wrapper">
+                            <svg class="radial-gauge" viewBox="0 0 120 120">
+                                <!-- Background track -->
+                                <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
+                                <!-- Colored value indicator -->
+                                <circle class="gauge-fill" cx="60" cy="60" r="50" id="gauge-fill-ring"></circle>
+                            </svg>
+                            <div class="gauge-content">
+                                <span class="probability-value" id="risk-probability">--%</span>
+                                <span class="probability-label">Churn Risk</span>
+                            </div>
+                        </div>
+
+                        <!-- Decision & Meta -->
+                        <div class="decision-details">
+                            <div class="risk-badge" id="risk-badge-status">
+                                <span class="badge-dot"></span>
+                                <span class="badge-text">Awaiting Input</span>
+                            </div>
+                            <h3 id="risk-verdict-title">Ready for Analysis</h3>
+                            <p id="risk-verdict-description">Adjust client metrics in the profile form and click 'Execute Churn Analysis' to evaluate customer retention risk.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EXPLAINABLE AI FACTORS -->
+                <div class="xai-card glass-card">
+                    <div class="card-header">
+                        <h2>Key Risk Driver Breakdown</h2>
+                        <p>Specific customer signals and their relative impact on model classification.</p>
+                    </div>
+                    <div class="reasons-container" id="reasons-container">
+                        <div class="reason-placeholder">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="pulse-icon">
+                                <circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+                                <path d="M12 8V12L15 15" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <span>Awaiting risk calculations...</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ANALYTICS SECTION: DATA INSIGHTS & MODELS -->
+        <section class="analytics-section">
+            <div class="analytics-grid">
+                
+                <!-- Model Performance Card -->
+                <div class="analytics-card glass-card">
+                    <div class="analytics-card-header">
+                        <div>
+                            <h2>Model Comparison</h2>
+                            <p>Test performance metrics across candidate algorithms evaluated on a 20% test subset.</p>
+                        </div>
+                        <div class="chart-legend-wrapper" id="comparison-legend"></div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="modelComparisonChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Feature Importances Card -->
+                <div class="analytics-card glass-card">
+                    <div class="analytics-card-header">
+                        <div>
+                            <h2>Global Feature Importance</h2>
+                            <p>The relative weight the Gradient Boosting model puts on each customer attribute during prediction.</p>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="featureImportanceChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- EXPLORATORY DATA ANALYSIS SECTION -->
+        <section class="eda-section glass-card">
+            <div class="card-header">
+                <h2>Historical Dataset Insights</h2>
+                <p>Aggregated statistics of the 10,000 customers in the baseline training set.</p>
+            </div>
+            <div class="eda-grid">
+                <div class="eda-stat-box">
+                    <span class="eda-stat-val" id="eda-records">10,000</span>
+                    <span class="eda-stat-lbl">Historical Cohort</span>
+                </div>
+                <div class="eda-stat-box">
+                    <span class="eda-stat-val" id="eda-churn-rate">20.4%</span>
+                    <span class="eda-stat-lbl">Baseline Churn Rate</span>
+                </div>
+                <div class="eda-stat-box">
+                    <span class="eda-stat-val" id="eda-avg-age">38.9 yrs</span>
+                    <span class="eda-stat-lbl">Average Customer Age</span>
+                </div>
+                <div class="eda-stat-box">
+                    <span class="eda-stat-val" id="eda-avg-score">650.5</span>
+                    <span class="eda-stat-lbl">Mean Credit Score</span>
+                </div>
+                <div class="eda-stat-box">
+                    <span class="eda-stat-val" id="eda-avg-balance">$76,485.89</span>
+                    <span class="eda-stat-lbl">Mean Account Balance</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>GaneshPredict Churn Suite &bull; Powered by scikit-learn Gradient Boosting Classifier</p>
+    </footer>
+
+    <!-- Javascript -->
+    <script src="app.js"></script>
+</body>
+</html>
